@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitLife Tracker</title>
+  <link rel="stylesheet" href="tailwind-site/dist/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&amp;family=Baloo+2:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Nunito',sans-serif}
+.app-root{height:100%;width:100%;overflow-y:auto;overflow-x:hidden;background:#0f172a}
+.bg-mesh{
+  background:#0a0e27;
+  background-image:
+    radial-gradient(circle at 12% 30%, rgba(59, 130, 246, 0.24) 0%, transparent 28%),
+    radial-gradient(circle at 84% 20%, rgba(236, 72, 153, 0.16) 0%, transparent 30%),
+    radial-gradient(circle at 70% 85%, rgba(34, 197, 94, 0.14) 0%, transparent 35%),
+    radial-gradient(circle at 20% 80%, rgba(168, 85, 247, 0.16) 0%, transparent 30%),
+    linear-gradient(135deg, #0b1224 0%, #111d4d 25%, #170f41 55%, #091626 80%, #0f172a 100%);
+  background-attachment: fixed;
+  position: relative;
+  background-size: 450% 450%;
+  animation: gradientShift 18s ease infinite;
+}
+.bg-mesh::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(99, 102, 241, 0.04) 0px, transparent 1px, transparent 2px, rgba(99, 102, 241, 0.02) 3px),
+    repeating-linear-gradient(90deg, rgba(139, 92, 246, 0.03) 0px, transparent 1px, transparent 2px, rgba(139, 92, 246, 0.01) 3px),
+    radial-gradient(circle at 30% 15%, rgba(59, 130, 246, 0.09), transparent 20%),
+    radial-gradient(circle at 85% 65%, rgba(236, 72, 153, 0.08), transparent 18%);
+  pointer-events: none;
+  z-index: 0;
+}
+.bg-mesh::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(14, 165, 233, 0.12), transparent 20%),
+    radial-gradient(circle at 80% 30%, rgba(236, 72, 153, 0.1), transparent 18%),
+    radial-gradient(circle at 50% 80%, rgba(16, 185, 129, 0.1), transparent 16%);
+  pointer-events: none;
+  opacity: 0.8;
+  z-index: 0;
+}
+.hero-feature-card{border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 40px rgba(15,23,42,.22);transition:transform .25s ease,box-shadow .25s ease}
+.hero-feature-card:hover{transform:translateY(-6px);box-shadow:0 18px 56px rgba(15,23,42,.32)}
+.hero-feature-card img{height:120px;object-fit:cover}
+.hero-feature-card .feature-label{background:rgba(15,23,42,.75);backdrop-filter:blur(8px)}
+.hidden{display:none!important}
+.app-root {
+  position: relative;
+  z-index: 1;
+}
+.glass{background:rgba(255,255,255,.08);backdrop-filter:blur(15px);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.glass-light{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);box-shadow:0 8px 32px rgba(0,0,0,.25)}
+.card-glow:hover{box-shadow:0 0 30px rgba(99,102,241,.25), 0 0 60px rgba(139,92,246,.15), inset 0 1px 0 rgba(255,255,255,.1)}
+.badge-card{transition:all .3s ease}
+.badge-card.earned{animation:badgePop .5s ease}
+@keyframes badgePop{0%{transform:scale(.8)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fadeOut{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-20px)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+@keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.animate-bounce{animation:bounce 1s infinite}
+.fade-up{animation:fadeUp .5s ease forwards}
+.slide-in{animation:slideIn .4s ease forwards}
+.step-card{border-left:3px solid #6366f1}
+.progress-ring{transition:stroke-dashoffset .6s ease}
+input[type="range"]{-webkit-appearance:none;appearance:none;height:6px;border-radius:3px;background:#334155}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:#6366f1;cursor:pointer}
+.tab-active{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
+.btn-primary{background:linear-gradient(135deg,#6366f1,#7c3aed);transition:all .2s}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(99,102,241,.4)}
+.btn-secondary{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);transition:all .2s}
+.btn-secondary:hover{background:rgba(255,255,255,.15)}
+.toast{position:fixed;top:20px;right:20px;z-index:9999;padding:12px 24px;border-radius:12px;color:#fff;font-weight:600;animation:fadeUp .3s ease;pointer-events:none}
+.toast-success{background:#059669}
+.toast-error{background:#dc2626}
+.lang-btn.active{background:linear-gradient(135deg,#6366f1,#7c3aed);color:#fff;border-color:transparent}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239ca3af' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;-webkit-appearance:none;appearance:none}
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9999}
+.confirm-overlay.hidden{display:none!important;pointer-events:none!important}
+</style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full">
+  <div class="app-root bg-mesh" id="appRoot"><!-- WELCOME SPLASH SCREEN -->
+   <div id="splashScreen" class="h-full flex items-center justify-center p-4">
+    <div class="text-center fade-up">
+     <div class="text-7xl mb-6 animate-bounce">
+      💪
+     </div>
+     <h1 class="text-5xl font-900 text-white mb-3">FitLife Tracker</h1>
+     <p class="text-xl text-white/70 mb-2">Your Journey to a Healthier You</p>
+     <p class="text-white/50 mb-8">Personalized fitness &amp; nutrition plans</p>
+     <div class="flex justify-center gap-3">
+      <div class="text-3xl">
+       🏋️
+      </div>
+      <div class="text-3xl">
+       🥗
+      </div>
+      <div class="text-3xl">
+       📊
+      </div>
+      <div class="text-3xl">
+       🏆
+      </div>
+     </div>
+     <p class="text-white/30 text-sm mt-8">Tap anywhere to continue...</p>
+    </div>
+   </div><!-- MAIN DASHBOARD -->
+   <div id="loginScreen" class="hidden h-full flex flex-col"><!-- Login Screen -->
+    <div class="relative h-40 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 overflow-hidden">
+      <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1200&h=300&fit=crop" alt="fitness banner" class="w-full h-full object-cover opacity-40">
+      <div class="absolute inset-0 bg-gradient-to-r from-indigo-600/80 via-purple-600/80 to-pink-600/80 flex items-center justify-center">
+        <div class="text-center">
+          <h1 class="text-4xl font-900 text-white mb-2">💪 FitLife Tracker 💪</h1>
+          <p class="text-white/80 text-lg">Transform Your Body, Transform Your Life</p>
+        </div>
+      </div>
+    </div><!-- Top Bar -->
+    <header class="glass-light px-4 py-3 flex items-center justify-between">
+    <div class="glass rounded-3xl p-8 max-w-md w-full fade-up">
+     <div class="text-center mb-8">
+      <div class="text-6xl mb-3">
+       🏋️
+      </div>
+      <h1 id="loginTitle" class="text-3xl font-900 text-white mb-2">FitLife Tracker</h1>
+      <p id="loginSubtitle" class="text-white/50">Your journey to a healthier you starts here!</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
+       <div class="hero-feature-card rounded-3xl overflow-hidden bg-white/5">
+        <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=600&h=300&fit=crop" alt="Nutrition" class="w-full">
+        <div class="p-3 feature-label text-white text-sm font-600">Smart nutrition plans</div>
+       </div>
+       <div class="hero-feature-card rounded-3xl overflow-hidden bg-white/5">
+        <img src="https://images.unsplash.com/photo-1554284126-aa88f22d8e4e?w=600&h=300&fit=crop" alt="Workout" class="w-full">
+        <div class="p-3 feature-label text-white text-sm font-600">Personalized workouts</div>
+       </div>
+       <div class="hero-feature-card rounded-3xl overflow-hidden bg-white/5">
+        <img src="https://images.unsplash.com/photo-1526401485004-10ad01d5faa3?w=600&h=300&fit=crop" alt="Progress" class="w-full">
+        <div class="p-3 feature-label text-white text-sm font-600">Track your progress</div>
+       </div>
+      </div>
+     </div><!-- Language Selection -->
+     <div class="mb-6"><label class="text-white/70 text-sm font-600 block mb-2">🌐 Choose Language / భాష ఎంచుకోండి / भाषा चुनें</label>
+      <div class="grid grid-cols-3 gap-2"><button onclick="setLanguage('en')" class="lang-btn active rounded-xl py-3 px-2 text-sm font-700 text-white border border-white/20 transition-all" data-lang="en">English</button> <button onclick="setLanguage('te')" class="lang-btn rounded-xl py-3 px-2 text-sm font-700 text-white/60 border border-white/20 transition-all" data-lang="te">తెలుగు</button> <button onclick="setLanguage('hi')" class="lang-btn rounded-xl py-3 px-2 text-sm font-700 text-white/60 border border-white/20 transition-all" data-lang="hi">हिन्दी</button>
+      </div>
+     </div><!-- Profile Form -->
+     <div class="space-y-4">
+      <div><label class="text-white/70 text-sm font-600 block mb-1" data-i18n="name_label">Name</label> <input id="inputName" type="text" placeholder="Enter your name" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-indigo-500">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+       <div><label class="text-white/70 text-sm font-600 block mb-1" data-i18n="age_label">Age</label> <input id="inputAge" type="number" placeholder="25" min="3" max="120" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-indigo-500">
+       </div>
+       <div><label class="text-white/70 text-sm font-600 block mb-1" data-i18n="gender_label">Gender</label> <select id="inputGender" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500"> <option value="male" class="bg-gray-800">Male</option> <option value="female" class="bg-gray-800">Female</option> <option value="other" class="bg-gray-800">Other</option> </select>
+       </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+       <div><label class="text-white/70 text-sm font-600 block mb-1" data-i18n="weight_label">Weight (kg)</label> <input id="inputWeight" type="number" placeholder="70" min="10" max="300" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-indigo-500">
+       </div>
+       <div><label class="text-white/70 text-sm font-600 block mb-1" data-i18n="height_label">Height (cm)</label> <input id="inputHeight" type="number" placeholder="170" min="50" max="250" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-indigo-500">
+       </div>
+      </div>
+      <div><label class="text-white/70 text-sm font-600 block mb-1" data-i18n="health_label">Health Conditions</label> <input id="inputHealth" type="text" placeholder="e.g., Diabetes, Asthma, None" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-indigo-500">
+      </div>
+      <div><label class="text-white/70 text-sm font-600 block mb-1" data-i18n="allergy_label">Allergies</label> <input id="inputAllergies" type="text" placeholder="e.g., Peanuts, Dairy, None" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-indigo-500">
+      </div>
+      <div><label class="text-white/70 text-sm font-600 block mb-1" data-i18n="goal_label">Fitness Goal</label> <select id="inputGoal" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500"> <option value="lose" class="bg-gray-800">Lose Weight</option> <option value="gain" class="bg-gray-800">Gain Muscle</option> <option value="maintain" class="bg-gray-800">Maintain Weight</option> <option value="energy" class="bg-gray-800">More Energy</option> </select>
+      </div>
+      <div><label class="text-white/70 text-sm font-600 block mb-1" data-i18n="diet_label">Diet Preference</label> <select id="inputDiet" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500"> <option value="veg" class="bg-gray-800">Vegetarian</option> <option value="non-veg" class="bg-gray-800">Non-Vegetarian</option> <option value="both" class="bg-gray-800">Both</option> </select>
+      </div><button onclick="handleSignup()" id="signupBtn" class="btn-primary w-full py-4 rounded-xl text-white font-700 text-lg"> <span data-i18n="start_btn">🚀 Start My Journey</span> </button>
+      <p class="text-white/30 text-xs text-center mt-2">Demo app — no real authentication. Your data is saved to your Canva Sheet.</p>
+     </div>
+    </div>
+   </div><!-- MAIN DASHBOARD -->
+   <div id="dashboard" class="hidden h-full flex flex-col"><!-- Fitness Banner -->
+    <div class="relative h-40 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 overflow-hidden">
+      <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1200&h=300&fit=crop" alt="fitness banner" class="w-full h-full object-cover opacity-40">
+      <div class="absolute inset-0 bg-gradient-to-r from-indigo-600/80 via-purple-600/80 to-pink-600/80 flex items-center justify-center">
+        <div class="text-center">
+          <h1 class="text-3xl font-900 text-white mb-1">💪 FitLife Tracker 💪</h1>
+          <p class="text-white/80 text-sm">Transform Your Body, Transform Your Life</p>
+        </div>
+      </div>
+    </div><!-- Top Bar -->
+    <header class="glass-light px-4 py-3 flex items-center justify-between">
+     <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-800 text-lg" id="avatarInitial">
+       ?
+      </div>
+      <div>
+       <p class="text-white font-700 text-sm" id="greetUser">Hello!</p>
+       <p class="text-white/40 text-xs" id="userStats">Loading...</p>
+      </div>
+     </div>
+     <div class="flex items-center gap-2">
+      <span class="text-yellow-400 text-lg" id="streakDisplay">🔥 0</span>
+      <button onclick="confirmLogout()" class="btn-secondary rounded-lg px-3 py-2 text-white/70 text-xs font-600"><i data-lucide="log-out" style="width:14px;height:14px;display:inline"></i></button>
+     </div>
+    </header>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 px-3 mt-4">
+     <div class="glass rounded-3xl overflow-hidden hero-feature-card">
+      <img src="https://images.unsplash.com/photo-1514996937319-344454492b37?w=800&h=300&fit=crop" alt="Meal Plan" class="w-full">
+      <div class="p-4">
+       <p class="text-white font-700">Meal Planning</p>
+       <p class="text-white/60 text-sm mt-1">Fresh, balanced meals to fit your goals.</p>
+      </div>
+     </div>
+     <div class="glass rounded-3xl overflow-hidden hero-feature-card">
+      <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=800&h=300&fit=crop" alt="Exercise" class="w-full">
+      <div class="p-4">
+       <p class="text-white font-700">Daily Workouts</p>
+       <p class="text-white/60 text-sm mt-1">Fun routines that keep motivation high.</p>
+      </div>
+     </div>
+     <div class="glass rounded-3xl overflow-hidden hero-feature-card">
+      <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=300&fit=crop" alt="Tracking" class="w-full">
+      <div class="p-4">
+       <p class="text-white font-700">Progress Tracker</p>
+       <p class="text-white/60 text-sm mt-1">Watch your improvements every day.</p>
+      </div>
+     </div>
+    </div>
+    <div class="grid grid-cols-2 gap-3 px-3 mt-4">
+     <button onclick="openDietPage()" class="glass rounded-2xl p-4 text-left hover:bg-white/10 transition-all">
+      <div class="text-white font-700 text-sm">🍽️ Diet Plan</div>
+      <div class="text-white/60 text-xs mt-1">View your personalized meal plan</div>
+     </button>
+     <button onclick="openExercisePage()" class="glass rounded-2xl p-4 text-left hover:bg-white/10 transition-all">
+      <div class="text-white font-700 text-sm">💪 Exercise Plan</div>
+      <div class="text-white/60 text-xs mt-1">View your workout routine</div>
+     </button>
+     <button onclick="openProgressPage()" class="glass rounded-2xl p-4 text-left hover:bg-white/10 transition-all">
+      <div class="text-white font-700 text-sm">📊 Progress</div>
+      <div class="text-white/60 text-xs mt-1">Track your fitness journey</div>
+     </button>
+     <button onclick="openBadgesPage()" class="glass rounded-2xl p-4 text-left hover:bg-white/10 transition-all">
+      <div class="text-white font-700 text-sm">🏆 Badges</div>
+      <div class="text-white/60 text-xs mt-1">See your achievements</div>
+     </button>
+    </div>
+   </div><!-- MAIN DASHBOARD -->
+   <div id="dietScreen" class="hidden h-full flex flex-col"><!-- Diet Page -->
+    <div class="relative h-40 bg-gradient-to-r from-green-600 via-emerald-600 to-teal-600 overflow-hidden">
+      <img src="https://images.unsplash.com/photo-1514996937319-344454492b37?w=1200&h=300&fit=crop" alt="diet banner" class="w-full h-full object-cover opacity-40">
+      <div class="absolute inset-0 bg-gradient-to-r from-green-600/80 via-emerald-600/80 to-teal-600/80 flex items-center justify-center">
+        <div class="text-center">
+          <h1 class="text-3xl font-900 text-white mb-1">🍽️ Diet Plan</h1>
+          <p class="text-white/80 text-sm">Your personalized meal plan</p>
+        </div>
+      </div>
+    </div>
+    <header class="glass-light px-4 py-3 flex items-center justify-between">
+     <button onclick="showScreen('dashboard')" class="btn-secondary rounded-lg px-4 py-2 text-white/70 text-xs font-600">← Back</button>
+     <div class="text-center text-white/80 text-sm">Diet Plan</div>
+     <div class="w-24"></div>
+    </header>
+    <div class="flex-1 overflow-y-auto p-3 pb-6" id="dietContent"></div>
+   </div><!-- DIET PAGE -->
+   <div id="exerciseScreen" class="hidden h-full flex flex-col"><!-- Exercise Page -->
+    <div class="relative h-40 bg-gradient-to-r from-orange-600 via-red-600 to-pink-600 overflow-hidden">
+      <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=1200&h=300&fit=crop" alt="exercise banner" class="w-full h-full object-cover opacity-40">
+      <div class="absolute inset-0 bg-gradient-to-r from-orange-600/80 via-red-600/80 to-pink-600/80 flex items-center justify-center">
+        <div class="text-center">
+          <h1 class="text-3xl font-900 text-white mb-1">💪 Exercise Plan</h1>
+          <p class="text-white/80 text-sm">Your workout routine</p>
+        </div>
+      </div>
+    </div>
+    <header class="glass-light px-4 py-3 flex items-center justify-between">
+     <button onclick="showScreen('dashboard')" class="btn-secondary rounded-lg px-4 py-2 text-white/70 text-xs font-600">← Back</button>
+     <div class="text-center text-white/80 text-sm">Exercise Plan</div>
+     <div class="w-24"></div>
+    </header>
+    <div class="flex-1 overflow-y-auto p-3 pb-6" id="exerciseContent"></div>
+   </div><!-- EXERCISE PAGE -->
+   <div id="progressScreen" class="hidden h-full flex flex-col"><!-- Progress Page -->
+    <div class="relative h-40 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 overflow-hidden">
+      <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&h=300&fit=crop" alt="progress banner" class="w-full h-full object-cover opacity-40">
+      <div class="absolute inset-0 bg-gradient-to-r from-blue-600/80 via-indigo-600/80 to-purple-600/80 flex items-center justify-center">
+        <div class="text-center">
+          <h1 class="text-3xl font-900 text-white mb-1">📊 Progress</h1>
+          <p class="text-white/80 text-sm">Track your fitness journey</p>
+        </div>
+      </div>
+    </div>
+    <header class="glass-light px-4 py-3 flex items-center justify-between">
+     <button onclick="showScreen('dashboard')" class="btn-secondary rounded-lg px-4 py-2 text-white/70 text-xs font-600">← Back</button>
+     <div class="text-center text-white/80 text-sm">Progress Tracker</div>
+     <div class="w-24"></div>
+    </header>
+    <div class="flex-1 overflow-y-auto p-3 pb-6" id="progressContent"></div>
+   </div><!-- PROGRESS PAGE -->
+   <div id="badgesScreen" class="hidden h-full flex flex-col"><!-- Badges Page -->
+    <div class="relative h-40 bg-gradient-to-r from-yellow-600 via-amber-600 to-orange-600 overflow-hidden">
+      <img src="https://images.unsplash.com/photo-1567427018141-0584cfcbf1b8?w=1200&h=300&fit=crop" alt="badges banner" class="w-full h-full object-cover opacity-40">
+      <div class="absolute inset-0 bg-gradient-to-r from-yellow-600/80 via-amber-600/80 to-orange-600/80 flex items-center justify-center">
+        <div class="text-center">
+          <h1 class="text-3xl font-900 text-white mb-1">🏆 Badges</h1>
+          <p class="text-white/80 text-sm">Your achievements</p>
+        </div>
+      </div>
+    </div>
+    <header class="glass-light px-4 py-3 flex items-center justify-between">
+     <button onclick="showScreen('dashboard')" class="btn-secondary rounded-lg px-4 py-2 text-white/70 text-xs font-600">← Back</button>
+     <div class="text-center text-white/80 text-sm">Achievements</div>
+     <div class="w-24"></div>
+    </header>
+    <div class="flex-1 overflow-y-auto p-3 pb-6" id="badgesContent"></div>
+   </div><!-- BADGES PAGE -->
+   <div id="logoutConfirm" class="confirm-overlay hidden">
+    <div class="glass rounded-2xl p-6 max-w-sm w-full mx-4 text-center">
+     <p class="text-white text-lg font-700 mb-4" data-i18n="logout_confirm">Are you sure you want to logout?</p>
+     <div class="flex gap-3"><button onclick="cancelLogout()" class="btn-secondary flex-1 py-3 rounded-xl text-white font-600" data-i18n="cancel_btn">Cancel</button> <button onclick="doLogout()" class="btn-primary flex-1 py-3 rounded-xl text-white font-600" data-i18n="logout_btn">Logout</button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+// ============ STATE ============
+let currentLang = 'en';
+let currentUser = null;
+let allRecords = [];
+let currentTab = 'plan';
+
+// ============ i18n ============
+const T = {
+  en: {
+    name_label:'Name', age_label:'Age', gender_label:'Gender', weight_label:'Weight (kg)', height_label:'Height (cm)',
+    health_label:'Health Conditions', allergy_label:'Allergies', goal_label:'Fitness Goal', diet_label:'Diet Preference',
+    start_btn:'🚀 Start My Journey', tab_plan:'Plan', tab_exercise:'Exercise', tab_progress:'Progress', tab_badges:'Badges',
+    logout_confirm:'Are you sure you want to logout?', cancel_btn:'Cancel', logout_btn:'Logout',
+    greeting:'Hello', bmi:'BMI', goal_lose:'Lose Weight', goal_gain:'Gain Muscle', goal_maintain:'Maintain Weight', goal_energy:'More Energy',
+    diet_title:'🍽️ Your Diet Plan', exercise_title:'💪 Your Exercise Plan', progress_title:'📊 Your Progress',
+    badges_title:'🏆 Your Badges', log_weight:'Log Current Weight', week:'1 Week', month:'1 Month', three_month:'3 Months',
+    no_progress:'Start logging weight to see your progress!', weight_logged:'Weight logged!',
+    steps:'Steps', ingredients:'Ingredients', instructions:'How to Make It', tips:'Tips',
+    how_to:'How to Do It', sets:'Sets', reps:'Reps', rest:'Rest', duration:'Duration',
+    complete_meal:'✅ Meal Done', complete_exercise:'✅ Done', completed:'Completed!',
+    child_note:'🧒 Kid-friendly version!', adult_note:'👤 Adult plan',
+    compare:'Compare Progress', no_data:'Not enough data to compare yet. Keep logging!',
+    weight_change:'Weight Change', recommendation:'Recommendation',
+    lost:'lost', gained:'gained', same:'maintained',
+    rec_lose_good:'Great progress! Keep following your plan.',
+    rec_lose_slow:'Try reducing portions slightly and adding more walks.',
+    rec_gain_good:'Nice gains! Keep up the protein intake.',
+    rec_gain_slow:'Try adding a protein shake and extra meal.',
+    rec_maintain:'You\'re on track! Keep it up.',
+    plan_updated:'Plan updated based on your progress!',
+    male:'Male',female:'Female',other:'Other',
+    badge_first_login:'First Login',badge_3_meals:'3 Meals Done',badge_5_exercises:'5 Exercises',badge_streak_3:'3 Day Streak',badge_streak_7:'7 Day Streak',badge_weight_log:'Weight Logger',badge_10_meals:'10 Meals',badge_10_exercises:'10 Exercises',badge_streak_14:'14 Day Streak',badge_all_star:'All Star',
+    diet_veg:'Vegetarian', diet_non_veg:'Non-Vegetarian', diet_both:'Both'
+  },
+  te: {
+    name_label:'పేరు', age_label:'వయసు', gender_label:'లింగం', weight_label:'బరువు (కేజీ)', height_label:'ఎత్తు (సెం.మీ)',
+    health_label:'ఆరోగ్య పరిస్థితులు', allergy_label:'అలెర్జీలు', goal_label:'ఫిట్‌నెస్ లక్ష్యం', diet_label:'ఆహార ప్రాధాన్యత',
+    start_btn:'🚀 నా ప్రయాణం ప్రారంభించు', tab_plan:'ప్రణాళిక', tab_exercise:'వ్యాయామం', tab_progress:'పురోగతి', tab_badges:'బ్యాడ్జ్‌లు',
+    logout_confirm:'మీరు నిజంగా లాగ్‌అవుట్ చేయాలనుకుంటున్నారా?', cancel_btn:'రద్దు', logout_btn:'లాగ్‌అవుట్',
+    greeting:'హలో', bmi:'BMI', goal_lose:'బరువు తగ్గించు', goal_gain:'కండరాలు పెంచు', goal_maintain:'బరువు నిర్వహించు', goal_energy:'శక్తి పెంచు',
+    diet_title:'🍽️ మీ ఆహార ప్రణాళిక', exercise_title:'💪 మీ వ్యాయామ ప్రణాళిక', progress_title:'📊 మీ పురోగతి',
+    badges_title:'🏆 మీ బ్యాడ్జ్‌లు', log_weight:'ప్రస్తుత బరువు నమోదు', week:'1 వారం', month:'1 నెల', three_month:'3 నెలలు',
+    no_progress:'పురోగతి చూడటానికి బరువు నమోదు చేయండి!', weight_logged:'బరువు నమోదు!',
+    steps:'దశలు', ingredients:'పదార్థాలు', instructions:'ఎలా తయారు చేయాలి', tips:'చిట్కాలు',
+    how_to:'ఎలా చేయాలి', sets:'సెట్‌లు', reps:'రెప్స్', rest:'విశ్రాంతి', duration:'వ్యవధి',
+    complete_meal:'✅ భోజనం పూర్తి', complete_exercise:'✅ పూర్తి', completed:'పూర్తయింది!',
+    child_note:'🧒 పిల్లలకు అనుకూలం!', adult_note:'👤 పెద్దల ప్రణాళిక',
+    compare:'పురోగతి పోల్చండి', no_data:'ఇంకా సరిపడా డేటా లేదు. నమోదు కొనసాగించండి!',
+    weight_change:'బరువు మార్పు', recommendation:'సిఫారసు',
+    lost:'తగ్గింది', gained:'పెరిగింది', same:'అలాగే ఉంది',
+    rec_lose_good:'మంచి పురోగతి! ప్రణాళిక కొనసాగించండి.',
+    rec_lose_slow:'భోజనం కొద్దిగా తగ్గించి నడక పెంచండి.',
+    rec_gain_good:'మంచి లాభాలు! ప్రోటీన్ కొనసాగించండి.',
+    rec_gain_slow:'ప్రోటీన్ షేక్ మరియు అదనపు భోజనం జోడించండి.',
+    rec_maintain:'మీరు సరైన దారిలో ఉన్నారు!',
+    plan_updated:'మీ పురోగతి ఆధారంగా ప్రణాళిక అప్‌డేట్!',
+    male:'పురుషుడు',female:'స్త్రీ',other:'ఇతర',
+    badge_first_login:'మొదటి లాగిన్',badge_3_meals:'3 భోజనాలు',badge_5_exercises:'5 వ్యాయామాలు',badge_streak_3:'3 రోజుల స్ట్రీక్',badge_streak_7:'7 రోజుల స్ట్రీక్',badge_weight_log:'బరువు లాగర్',badge_10_meals:'10 భోజనాలు',badge_10_exercises:'10 వ్యాయామాలు',badge_streak_14:'14 రోజుల స్ట్రీక్',badge_all_star:'ఆల్ స్టార్',
+    diet_veg:'శాఖాహారం', diet_non_veg:'మాంసాహారం', diet_both:'రెండూ'
+  },
+  hi: {
+    name_label:'नाम', age_label:'आयु', gender_label:'लिंग', weight_label:'वज़न (किग्रा)', height_label:'ऊँचाई (सेमी)',
+    health_label:'स्वास्थ्य स्थिति', allergy_label:'एलर्जी', goal_label:'फिटनेस लक्ष्य', diet_label:'आहार प्राथमिकता',
+    start_btn:'🚀 मेरी यात्रा शुरू करो', tab_plan:'योजना', tab_exercise:'व्यायाम', tab_progress:'प्रगति', tab_badges:'बैज',
+    logout_confirm:'क्या आप वाकई लॉगआउट करना चाहते हैं?', cancel_btn:'रद्द करें', logout_btn:'लॉगआउट',
+    greeting:'नमस्ते', bmi:'BMI', goal_lose:'वज़न कम करें', goal_gain:'मांसपेशियाँ बढ़ाएँ', goal_maintain:'वज़न बनाए रखें', goal_energy:'ऊर्जा बढ़ाएँ',
+    diet_title:'🍽️ आपकी आहार योजना', exercise_title:'💪 आपकी व्यायाम योजना', progress_title:'📊 आपकी प्रगति',
+    badges_title:'🏆 आपके बैज', log_weight:'वर्तमान वज़न दर्ज करें', week:'1 सप्ताह', month:'1 महीना', three_month:'3 महीने',
+    no_progress:'प्रगति देखने के लिए वज़न दर्ज करें!', weight_logged:'वज़न दर्ज!',
+    steps:'चरण', ingredients:'सामग्री', instructions:'कैसे बनाएँ', tips:'सुझाव',
+    how_to:'कैसे करें', sets:'सेट', reps:'रेप्स', rest:'आराम', duration:'अवधि',
+    complete_meal:'✅ भोजन पूरा', complete_exercise:'✅ पूरा', completed:'पूरा हुआ!',
+    child_note:'🧒 बच्चों के लिए!', adult_note:'👤 वयस्क योजना',
+    compare:'प्रगति तुलना करें', no_data:'पर्याप्त डेटा नहीं है। दर्ज करते रहें!',
+    weight_change:'वज़न बदलाव', recommendation:'सिफारिश',
+    lost:'कम हुआ', gained:'बढ़ा', same:'बरकरार',
+    rec_lose_good:'बढ़िया प्रगति! योजना जारी रखें.',
+    rec_lose_slow:'भोजन कम करें और पैदल चलें.',
+    rec_gain_good:'अच्छा लाभ! प्रोटीन जारी रखें.',
+    rec_gain_slow:'प्रोटीन शेक और अतिरिक्त भोजन जोड़ें.',
+    rec_maintain:'आप सही राह पर हैं!',
+    plan_updated:'आपकी प्रगति के अनुसार योजना अपडेट!',
+    male:'पुरुष',female:'महिला',other:'अन्य',
+    badge_first_login:'पहला लॉगिन',badge_3_meals:'3 भोजन',badge_5_exercises:'5 व्यायाम',badge_streak_3:'3 दिन स्ट्रीक',badge_streak_7:'7 दिन स्ट्रीक',badge_weight_log:'वज़न लॉगर',badge_10_meals:'10 भोजन',badge_10_exercises:'10 व्यायाम',badge_streak_14:'14 दिन स्ट्रीक',badge_all_star:'ऑल स्टार',
+    diet_veg:'शाकाहारी', diet_non_veg:'मांसाहारी', diet_both:'दोनों'
+  }
+};
+
+function t(key){return (T[currentLang]&&T[currentLang][key])||T.en[key]||key}
+function setLanguage(lang){
+  currentLang=lang;
+  document.querySelectorAll('.lang-btn').forEach(b=>{b.classList.toggle('active',b.dataset.lang===lang);b.classList.toggle('text-white',b.dataset.lang===lang);b.classList.toggle('text-white/60',b.dataset.lang!==lang)});
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
+}
+
+// ============ TOAST ============
+function showToast(msg,type='success'){
+  const d=document.createElement('div');d.className=`toast toast-${type}`;d.textContent=msg;
+  document.body.appendChild(d);setTimeout(()=>d.remove(),2500);
+}
+
+// ============ BMI & Plan Generators ============
+function calcBMI(w,h){return +(w/((h/100)**2)).toFixed(1)}
+
+function getDietPlan(user){
+  const isChild=user.age<16;
+  const allergies=(user.allergies||'').toLowerCase();
+  const health=(user.health_conditions||'').toLowerCase();
+  const hasDiabetes=health.includes('diabet');
+  const noDairy=allergies.includes('dairy')||allergies.includes('lactose');
+  const noNuts=allergies.includes('nut')||allergies.includes('peanut');
+  const noGluten=allergies.includes('gluten');
+  const goal=user.goal;
+  const isVeg=user.diet_preference==='veg';
+  const isBoth=user.diet_preference==='both';
+
+  const meals=[];
+  // BREAKFAST
+  if(isChild){
+    meals.push({
+      name:noDairy?'🥞 Banana Oat Pancakes':'🥣 Berry Yogurt Bowl',
+      emoji:noDairy?'🥞':'🥣',
+      time:'Breakfast (8:00 AM)',
+      calories:noDairy?280:250,
+      ingredients:noDairy?['2 ripe bananas, mashed','1 cup rolled oats'+(noGluten?' (gluten-free)':''),'1 egg','Pinch of cinnamon','Honey for drizzle']:['1 cup yogurt'+(noDairy?' (coconut)':''),'½ cup mixed berries','2 tbsp granola'+(noGluten?' (GF)':''),noNuts?'1 tbsp sunflower seeds':'1 tbsp almonds','Drizzle of honey'],
+      instructions:noDairy?['Mash bananas in a bowl until smooth','Mix in oats, egg, and cinnamon','Heat a non-stick pan on medium heat','Pour small circles of batter','Cook 2-3 minutes each side until golden','Drizzle honey and serve! 🎉']:['Add yogurt to a pretty bowl','Wash and add berries on top','Sprinkle granola for crunch','Add seeds/nuts','Drizzle honey — enjoy! 🎉'],
+      tips:isChild?['Make it fun with smiley faces!','Let kids help measure ingredients']:['Great source of protein','Prep berries night before']
+    });
+  } else {
+    meals.push({
+      name:hasDiabetes?'🥚 Veggie Egg White Omelette':'🥑 Avocado Toast with Eggs',
+      emoji:hasDiabetes?'🥚':'🥑',
+      time:'Breakfast (7:30 AM)',
+      calories:hasDiabetes?220:350,
+      ingredients:hasDiabetes?['3 egg whites','½ cup spinach','¼ cup bell peppers, diced','2 tbsp onion, diced','Salt & pepper','1 slice whole grain toast'+(noGluten?' (GF)':'')]:['2 slices sourdough'+(noGluten?' (GF bread)':''),'1 ripe avocado','2 eggs','Red pepper flakes','Salt, pepper, lemon juice'],
+      instructions:hasDiabetes?['Whisk egg whites until frothy','Sauté vegetables in a non-stick pan for 2 min','Pour egg whites over veggies','Cook on low heat for 3-4 minutes','Fold in half when edges set','Serve with toast on the side']:['Toast bread until golden and crispy','Mash avocado with lemon, salt, pepper','Spread thick layer on each toast','Fry or poach eggs to your liking','Place eggs on top, sprinkle red pepper flakes','Enjoy immediately while warm! 🎉'],
+      tips:hasDiabetes?['Low glycemic — great for blood sugar control','Add turmeric for anti-inflammatory benefits']:['Healthy fats keep you full longer','Add cherry tomatoes for extra vitamins']
+    });
+  }
+
+  // LUNCH
+  if(goal==='lose'||hasDiabetes){
+    meals.push({
+      name:isChild?'🥗 Rainbow Veggie Wrap':(isVeg?'🥗 Quinoa Salad':(isBoth?'🥗 Chicken or Quinoa Salad':'🥗 Grilled Chicken Salad')),
+      emoji:'🥗', time:isChild?'Lunch (12:30 PM)':'Lunch (1:00 PM)',
+      calories:isChild?320:(isVeg?350:(isBoth?365:380)),
+      ingredients:isChild?['1 whole wheat tortilla'+(noGluten?' (GF wrap)':''),'2 tbsp hummus','Shredded carrots, lettuce, cucumber','¼ cup corn',noDairy?'Avocado slices':'1 tbsp cream cheese']:(isVeg?['1 cup cooked quinoa','2 cups mixed greens','½ cucumber, sliced','10 cherry tomatoes','1 tbsp olive oil + lemon dressing',noNuts?'2 tbsp pumpkin seeds':'2 tbsp walnuts']:(isBoth?['150g grilled chicken breast OR 1 cup cooked quinoa','2 cups mixed greens','½ cucumber, sliced','10 cherry tomatoes','1 tbsp olive oil + lemon dressing',noNuts?'2 tbsp pumpkin seeds':'2 tbsp walnuts']:['150g grilled chicken breast','2 cups mixed greens','½ cucumber, sliced','10 cherry tomatoes','1 tbsp olive oil + lemon dressing',noNuts?'2 tbsp pumpkin seeds':'2 tbsp walnuts'])),
+      instructions:isChild?['Lay tortilla flat on a clean surface','Spread hummus evenly across the middle','Layer all the colorful veggies in a line','Add avocado or cream cheese','Fold bottom up, then sides in, and roll tight','Cut in half diagonally — rainbow inside! 🌈']:(isVeg?['Cook quinoa according to package (15 min)','Let cool, then fluff with fork','Arrange greens on plate, add veggies','Top with quinoa and seeds/nuts','Drizzle dressing and toss gently','Serve fresh!']:(isBoth?['Choose chicken: Season chicken with salt, pepper, herbs, grill 6 min per side until cooked, let rest 3 min, slice','OR Choose quinoa: Cook quinoa according to package (15 min), let cool','Arrange greens on plate, add veggies','Place sliced chicken OR quinoa on top','Drizzle dressing and add nuts/seeds']:['Season chicken with salt, pepper, herbs','Grill on medium-high 6 min per side until cooked','Let chicken rest 3 minutes, then slice','Arrange greens on plate, add veggies','Place sliced chicken on top','Drizzle dressing and add nuts/seeds'])),
+      tips:isChild?['Let kids pick their own veggies!','Use cookie cutters on wraps']:(isVeg?['Quinoa is a complete protein','Add feta cheese if not dairy-free']:(isBoth?['Choose based on your mood today!','Both options are healthy and balanced']:['Meal prep chicken on Sunday','Keep dressing separate until eating']))
+    });
+  } else {
+    meals.push({
+      name:isChild?'🍝 Mini Pasta Bowls':(isVeg?'🍛 Veggie Stir-Fry Bowl':'🍗 Brown Rice Power Bowl'),
+      emoji:isChild?'🍝':(isVeg?'🍛':'🍗'), time:isChild?'Lunch (12:30 PM)':'Lunch (1:00 PM)',
+      calories:isChild?380:(isVeg?480:520),
+      ingredients:isChild?['1 cup pasta'+(noGluten?' (GF pasta)':''),'½ cup tomato sauce','1 tbsp olive oil',noDairy?'Nutritional yeast':'2 tbsp parmesan','Steamed broccoli florets']:(isVeg?['1 cup brown rice','200g tofu','1 cup mixed vegetables','½ avocado','2 tbsp soy sauce','1 tsp sesame oil']:['1 cup brown rice','150g chicken/tofu','1 cup roasted vegetables','½ avocado','2 tbsp soy sauce','1 tsp sesame oil']),
+      instructions:isChild?['Boil pasta according to package (usually 8-10 min)','Drain and return to pot','Add tomato sauce and olive oil, stir well','Serve in small bowls','Top with cheese/nutritional yeast','Add broccoli trees on the side! 🌳']:(isVeg?['Cook brown rice (20 min) or use leftover','Cube and stir-fry tofu with veggies','Roast vegetables at 200°C for 20 min','Assemble: rice base, tofu, veggies','Slice avocado on top','Drizzle soy sauce and sesame oil']:['Cook brown rice (20 min) or use leftover','Season and cook protein — 6 min per side','Roast vegetables at 200°C for 20 min','Assemble: rice base, protein, veggies','Slice avocado on top','Drizzle soy sauce and sesame oil']),
+      tips:isChild?['Fun pasta shapes make eating exciting!','Sneak veggies into sauce']:(isVeg?['Tofu absorbs flavors well','Add ginger for extra kick']:['Batch cook rice for the week','Swap protein based on preference'])
+    });
+  }
+
+  // DINNER
+  meals.push({
+    name:isChild?(isVeg?'🥕 Veggie Stir-Fry':(isBoth?'🥕 Veggie Stir-Fry or Fish Fingers':'🐟 Crispy Fish Fingers & Veggies')):(isVeg?'🍛 Lentil Curry':(isBoth?'🍛 Lentil Curry or Baked Salmon':'🍛 Herb Baked Salmon')),
+    emoji:isChild?(isVeg?'🥕':(isBoth?'🥕':'🐟')):(isVeg?'🍛':(isBoth?'🍛':'🍛')), time:isChild?'Dinner (7:00 PM)':'Dinner (7:30 PM)',
+    calories:isChild?(isVeg?320:(isBoth?330:340)):(isVeg?420:(isBoth?435:450)),
+    ingredients:isChild?(isVeg?['1 cup mixed vegetables','½ cup tofu cubes','1 tbsp soy sauce','1 tsp sesame oil','½ cup brown rice']:(isBoth?['1 cup mixed vegetables','½ cup tofu cubes OR 200g white fish fillet','1 tbsp soy sauce','1 tsp sesame oil','½ cup brown rice','½ cup breadcrumbs'+(noGluten?' (GF)':''),'1 egg']:(isBoth?['1 cup mixed vegetables','½ cup tofu cubes','1 tbsp soy sauce','1 tsp sesame oil','½ cup brown rice']:['200g white fish fillet','½ cup breadcrumbs'+(noGluten?' (GF)':''),'1 egg','Sweet potato fries','Steamed peas & carrots']))):(isVeg?['1 cup cooked lentils','1 cup mixed vegetables','1 tbsp curry spices','½ cup coconut milk','½ cup brown rice']:(isBoth?['1 cup cooked lentils OR 200g salmon fillet','1 cup mixed vegetables','1 tbsp curry spices OR 1 tbsp olive oil','½ cup coconut milk OR lemon slices, garlic, dill','½ cup brown rice','1 cup roasted sweet potatoes','Steamed broccoli & green beans']:['200g salmon fillet','1 tbsp olive oil','Lemon slices, garlic, dill','1 cup roasted sweet potatoes','Steamed broccoli & green beans'])),
+    instructions:isChild?isVeg?['Chop vegetables into bite-sized pieces','Cube tofu and stir-fry with veggies','Add soy sauce and sesame oil','Cook brown rice separately','Serve stir-fry over rice','Enjoy the colorful dinner! 🌈']:(isBoth?['Choose stir-fry: Chop vegetables into bite-sized pieces, cube tofu and stir-fry with veggies, add soy sauce and sesame oil','OR Choose fish: Cut fish into finger-sized strips, dip in beaten egg, roll in breadcrumbs','Bake fish at 200°C for 15-18 minutes until golden','Cook brown rice separately','Serve chosen option over rice','Enjoy your dinner! 🎉']:['Cut fish into finger-sized strips','Dip each strip in beaten egg','Roll in breadcrumbs until coated','Bake at 200°C for 15-18 minutes until golden','Meanwhile, bake sweet potato fries (20 min)','Serve with steamed peas & carrots! 🎉']):(isVeg?['Cook lentils until soft (20 min)','Sauté vegetables with curry spices','Add coconut milk and simmer','Cook brown rice separately','Serve curry over rice','Garnish with fresh herbs']:(isBoth?['Choose curry: Cook lentils until soft (20 min), sauté vegetables with curry spices, add coconut milk and simmer','OR Choose salmon: Preheat oven to 200°C, place salmon on baking sheet with parchment, drizzle olive oil, add lemon slices & garlic, season with dill','Cook brown rice separately','Serve chosen option over rice with roasted sweet potato & steamed greens','Garnish with fresh herbs or lemon']:['Preheat oven to 200°C (400°F)','Place salmon on baking sheet with parchment','Drizzle olive oil, add lemon slices & garlic','Season with dill, salt, pepper','Bake 12-15 minutes until flakes easily','Serve with roasted sweet potato & steamed greens'])),
+    tips:isChild?(isVeg?['Kids love colorful veggies!','Make it interactive']:(isBoth?['Choose based on what you feel like today!','Both options are nutritious']:['Kids love dipping — offer ketchup or yogurt dip','Make smiley faces with peas!'])):(isVeg?['Lentils are protein-rich','Adjust spice level as needed']:(isBoth?['Choose based on your mood!','Both provide different nutrients']:['Omega-3s are great for heart health','Don\'t overcook — salmon should be slightly pink inside']))
+  });
+
+  // SNACK
+  meals.push({
+    name:isChild?'🍎 Apple & Peanut Butter Bites':(isVeg?'🥤 Green Smoothie':(isBoth?'🥤 Green or Protein Smoothie':'🥤 Protein Smoothie')),
+    emoji:isChild?'🍎':(isVeg?'🥤':(isBoth?'🥤':'🥤')), time:'Snack (4:00 PM)',
+    calories:isChild?150:(isVeg?180:(isBoth?190:200)),
+    ingredients:isChild?['1 apple, sliced into rounds',noNuts?'2 tbsp sunflower seed butter':'2 tbsp peanut butter','Raisins or chocolate chips','Granola for sprinkling']:(isVeg?['1 cup spinach','1 banana','1 cup '+(noDairy?'oat milk':'milk'),'1 tbsp '+(noNuts?'sunflower seeds':'almond butter'),'Ice cubes']:(isBoth?['1 cup spinach OR 1 scoop protein powder','1 banana','1 cup '+(noDairy?'oat milk':'milk'),'1 tbsp '+(noNuts?'sunflower seeds':'almond butter'),'Ice cubes']:['1 scoop protein powder','1 banana','1 cup '+(noDairy?'oat milk':'milk'),'1 tbsp '+(noNuts?'sunflower seeds':'almond butter'),'Ice cubes'])),
+    instructions:isChild?['Wash and slice apple into round wheels','Spread peanut/seed butter on each round','Top with raisins or a few choc chips','Sprinkle granola for crunch','Stack them up like a tower! 🏗️']:(isVeg?['Add all ingredients to blender','Blend on high for 30 seconds until smooth','Pour into a tall glass','Enjoy within 15 minutes for best taste','Add more spinach for extra nutrients']:(isBoth?['Choose green: Add spinach, banana, milk, seeds/butter, ice to blender','OR Choose protein: Add protein powder, banana, milk, seeds/butter, ice to blender','Blend on high for 30 seconds until smooth','Pour into a tall glass','Enjoy within 15 minutes for best taste']:['Add all ingredients to blender','Blend on high for 30 seconds until smooth','Pour into a tall glass','Enjoy within 15 minutes for best taste'])),
+    tips:isChild?['A fun after-school snack!','Let kids decorate their own']:(isVeg?['Great post-workout recovery drink','Spinach adds iron without taste']:(isBoth?['Choose based on your energy needs!','Both are great recovery options']:['Great post-workout recovery drink','Add spinach for extra nutrients — you won\'t taste it!']))
+  });
+
+  return meals;
+}
+
+function getExercisePlan(user){
+  const isChild=user.age<16;
+  const health=(user.health_conditions||'').toLowerCase();
+  const hasAsthma=health.includes('asthma');
+  const hasJoint=health.includes('joint')||health.includes('arthrit');
+  const goal=user.goal;
+
+  const exercises=[];
+
+  if(isChild){
+    exercises.push({
+      name:'🤸 Animal Walk Warm-Up', duration:'5 min', sets:1, reps:'30 sec each',
+      emoji:'🤸', difficulty:'Easy', rest:'None',
+      steps:['🐻 Bear Walk: Get on hands and feet, walk forward keeping legs straight-ish — 30 seconds','🐸 Frog Jumps: Squat down low, then jump forward like a frog — 30 seconds','🦀 Crab Walk: Sit, hands behind you, lift hips up, walk backwards — 30 seconds','🐍 Snake Slither: Lie flat, push upper body up and wiggle forward — 30 seconds','🦅 Eagle Arms: Stand, stretch arms wide, then hug yourself — repeat 10 times'],
+      tips:['Make animal sounds for fun!','Race with a friend or sibling','Play music to keep energy up']
+    });
+    exercises.push({
+      name:'⭐ Star Jumps & Squats', duration:'10 min', sets:3, reps:'10 each',
+      emoji:'⭐', difficulty:'Medium', rest:'30 sec',
+      steps:['Stand with feet together, arms at your sides','JUMP! Spread arms and legs wide like a star ⭐','Land softly back together — that\'s 1 star jump!','Do 10 star jumps','Now for squats: feet shoulder-width apart','Sit back like sitting in a pretend chair 🪑','Keep your chest up and knees behind toes','Stand back up — that\'s 1 squat!','Do 10 squats','Rest 30 seconds, then repeat 2 more times!'],
+      tips:['Count out loud together!','Try to jump higher each time','Pretend you\'re sitting on different chairs']
+    });
+    exercises.push({
+      name:'🧘 Cool Down Stretches', duration:'5 min', sets:1, reps:'Hold 20 sec each',
+      emoji:'🧘', difficulty:'Easy', rest:'None',
+      steps:['Butterfly Stretch: Sit, put feet together, gently press knees down 🦋','Reach for the Sky: Stand tall, reach up as high as you can, then slowly bend to each side','Touch Your Toes: Stand, slowly reach down toward toes — don\'t bounce!','Cat-Cow: On hands and knees, arch back up (cat) then drop belly down (cow) 🐱🐮','Starfish Pose: Lie on back, spread arms and legs, close eyes, breathe slowly for 1 minute ⭐'],
+      tips:['Breathe slowly and deeply','Never stretch to the point of pain','Great before bedtime too!']
+    });
+  } else {
+    // Adult exercises
+    if(hasJoint){
+      exercises.push({
+        name:'🚶 Low-Impact Warm-Up', duration:'8 min', sets:1, reps:'2 min each',
+        emoji:'🚶', difficulty:'Easy', rest:'None',
+        steps:['Gentle Marching: Stand, lift knees alternately to a comfortable height — 2 min','Arm Circles: Extend arms, make small circles forward then backward — 2 min','Hip Circles: Hands on hips, slowly rotate hips clockwise then counter — 2 min','Ankle Rolls: Lift one foot, rotate ankle 10 times each direction, switch — 2 min'],
+        tips:['Listen to your body — stop if pain increases','Keep movements smooth and controlled','Warm-up is essential for joint protection']
+      });
+    } else {
+      exercises.push({
+        name:'🔥 Dynamic Warm-Up', duration:'5 min', sets:1, reps:'30 sec each',
+        emoji:'🔥', difficulty:'Easy', rest:'None',
+        steps:['Jumping Jacks: Stand, jump feet wide while raising arms overhead — 30 sec','High Knees: Jog in place, driving knees up to hip level — 30 sec','Arm Swings: Swing arms forward and backward with momentum — 30 sec','Leg Swings: Hold a wall, swing one leg front to back — 30 sec each side','Torso Twists: Feet planted, rotate upper body side to side — 30 sec'],
+        tips:['Gradually increase intensity','Focus on controlled breathing','Skip jumping jacks if you have knee concerns']
+      });
+    }
+
+    if(goal==='lose'){
+      exercises.push({
+        name:'🏃 HIIT Fat Burner', duration:'20 min', sets:4, reps:'40 sec work, 20 sec rest',
+        emoji:'🏃', difficulty:hasAsthma?'Modified':'Hard', rest:'20 sec between, 1 min between rounds',
+        steps:hasAsthma?[
+          'Brisk Walking in Place — pump your arms for extra calorie burn (40 sec)','Rest & breathe deeply (20 sec)',
+          'Modified Burpees — squat down, step feet back one at a time, step forward, stand (40 sec)','Rest (20 sec)',
+          'Side Steps with Arm Raises — step side to side, raising arms overhead (40 sec)','Rest (20 sec)',
+          'Wall Push-ups — hands on wall, push back and forth at a steady pace (40 sec)','Rest 1 minute, then repeat 3 more rounds'
+        ]:[
+          'Burpees — squat, jump feet back to plank, push-up, jump feet forward, jump up (40 sec)','Rest (20 sec)',
+          'Mountain Climbers — plank position, drive knees to chest alternately, fast! (40 sec)','Rest (20 sec)',
+          'Squat Jumps — deep squat, explode up, land softly (40 sec)','Rest (20 sec)',
+          'High Knees — sprint in place, knees to hip height (40 sec)','Rest 1 minute, then repeat 3 more rounds'],
+        tips:hasAsthma?['Keep inhaler nearby','Breathe through nose when possible','Reduce intensity if wheezing starts']:['Push yourself but maintain form','Land softly to protect joints','Drink water between rounds']
+      });
+    } else if(goal==='gain'){
+      exercises.push({
+        name:'💪 Strength Builder', duration:'25 min', sets:3, reps:'12 each',
+        emoji:'💪', difficulty:'Hard', rest:'60 sec between sets',
+        steps:['Push-ups: Hands shoulder-width, lower chest to floor, push up — 12 reps','Rest 60 seconds','Bodyweight Squats: Feet hip-width, sit back deep, chest up — 12 reps','Rest 60 seconds','Lunges: Step forward, lower back knee to floor, push back — 12 each leg','Rest 60 seconds','Plank Hold: Forearms on ground, body straight, hold tight — 30 seconds','Rest 60 seconds','Diamond Push-ups: Hands together under chest, lower and push — 10 reps','Rest 60 seconds — Repeat entire circuit 2 more times!'],
+        tips:['Focus on slow, controlled movements','Squeeze muscles at the top of each rep','Add a backpack for extra weight as you get stronger']
+      });
+    } else {
+      exercises.push({
+        name:'🧘 Full Body Flow', duration:'20 min', sets:2, reps:'10-15 each',
+        emoji:'🧘', difficulty:'Medium', rest:'30 sec',
+        steps:['Bodyweight Squats: Slow and controlled, 3 seconds down, 1 second up — 15 reps','Standing Lunges: Alternate legs, keep torso upright — 10 each leg','Push-ups (or knee push-ups): Full range of motion — 12 reps','Plank: Hold with good form — 30 seconds','Bicycle Crunches: Lie on back, elbow to opposite knee — 15 each side','Superman: Lie face down, lift arms and legs simultaneously — 12 reps','Rest 30 seconds, repeat the full circuit once more'],
+        tips:['Perfect for maintaining fitness','Breathe rhythmically throughout','Increase reps as it gets easier']
+      });
+    }
+
+    exercises.push({
+      name:'🧘 Cool Down & Stretch', duration:'5 min', sets:1, reps:'30 sec holds',
+      emoji:'🧘', difficulty:'Easy', rest:'None',
+      steps:['Standing Quad Stretch: Pull foot to glute, hold — 30 sec each leg','Seated Forward Fold: Legs straight, reach for toes, breathe — 30 sec','Chest Opener: Clasp hands behind back, lift and squeeze shoulder blades — 30 sec','Child\'s Pose: Kneel, sit back on heels, reach arms forward on floor — 30 sec','Deep Breathing: Sit comfortably, inhale 4 counts, hold 4, exhale 6 — repeat 5 times'],
+      tips:['Never bounce during stretches','Breathe into each stretch','Cool down prevents soreness next day']
+    });
+  }
+  return exercises;
+}
+
+// ============ BADGES ============
+const BADGE_DEFS=[
+  {id:'first_login',icon:'🌟',req:'Login to the app',threshold:u=>true},
+  {id:'3_meals',icon:'🥗',req:'Complete 3 meals',threshold:u=>(u.completed_meals||0)>=3},
+  {id:'5_exercises',icon:'💪',req:'Complete 5 exercises',threshold:u=>(u.completed_exercises||0)>=5},
+  {id:'streak_3',icon:'🔥',req:'3 day streak',threshold:u=>(u.streak_days||0)>=3},
+  {id:'streak_7',icon:'⚡',req:'7 day streak',threshold:u=>(u.streak_days||0)>=7},
+  {id:'weight_log',icon:'⚖️',req:'Log your weight',threshold:u=>allRecords.some(r=>r.type==='weight_log')},
+  {id:'10_meals',icon:'🍽️',req:'Complete 10 meals',threshold:u=>(u.completed_meals||0)>=10},
+  {id:'10_exercises',icon:'🏋️',req:'Complete 10 exercises',threshold:u=>(u.completed_exercises||0)>=10},
+  {id:'streak_14',icon:'👑',req:'14 day streak',threshold:u=>(u.streak_days||0)>=14},
+  {id:'all_star',icon:'🌈',req:'Earn 8 other badges',threshold:u=>{const b=(u.badges||'').split(',').filter(Boolean);return b.length>=8}}
+];
+
+function getEarnedBadges(user){
+  return BADGE_DEFS.filter(b=>b.threshold(user)).map(b=>b.id);
+}
+
+// ============ RENDERING ============
+// ============ RENDERING ============
+function renderDietTab(){
+  if(!currentUser)return'';
+  const meals=getDietPlan(currentUser);
+  const isChild=currentUser.age<16;
+  let html=`<div class="fade-up"><h2 class="text-2xl font-800 text-white mb-1">${t('diet_title')}</h2><p class="text-white/40 text-sm mb-4">${isChild?t('child_note'):t('adult_note')}</p>`;
+  meals.forEach((m,i)=>{
+    const id='meal-'+i;
+    const imgUrl=getMealImage(m.name);
+    const detailClass=i===0?'':'hidden';
+    const chevronStyle=i===0?'transform:rotate(180deg);':'';
+    html+=`<div class="glass rounded-2xl mb-3 card-glow slide-in overflow-hidden" style="animation-delay:${i*0.1}s">
+      <button onclick="toggleMealDetails('${id}')" class="w-full flex items-center gap-3 p-4 hover:bg-white/5 transition-all text-left">
+        <div class="w-20 h-20 rounded-xl bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-xl shadow-lg flex-shrink-0 overflow-hidden">
+          <img src="${imgUrl}" alt="${m.name}" class="w-full h-full object-cover" onerror="this.style.display='none'">
+        </div>
+        <div class="flex-1">
+          <p class="text-white font-700">${m.name.replace(m.emoji,'').trim()}</p>
+          <p class="text-white/40 text-xs">${m.time} · ${m.calories} cal</p>
+        </div>
+        <i data-lucide="chevron-down" style="width:20px;height:20px;color:#fff;transition:transform .3s;${chevronStyle}" id="chevron-${id}"></i>
+      </button>
+      <div id="${id}" class="${detailClass} border-t border-white/10 px-4 pb-4">
+        <div class="mt-3 mb-3"><p class="text-indigo-400 text-xs font-700 uppercase mb-2">${t('ingredients')}</p>
+          <ul class="text-white/70 text-sm space-y-1">${m.ingredients.map(ing=>`<li class="flex items-start gap-2"><span class="text-indigo-400 mt-0.5">•</span>${ing}</li>`).join('')}</ul></div>
+        <div class="mb-3"><p class="text-green-400 text-xs font-700 uppercase mb-2">${t('instructions')}</p>
+          <ol class="space-y-2">${m.instructions.map((step,si)=>`<li class="step-card glass-light rounded-lg p-2.5 text-sm text-white/80 pl-4"><span class="text-indigo-400 font-700 mr-2">${si+1}.</span>${step}</li>`).join('')}</ol></div>
+        <div class="mb-3"><p class="text-yellow-400 text-xs font-700 uppercase mb-2">${t('tips')}</p>
+          <div class="flex flex-wrap gap-2">${m.tips.map(tip=>`<span class="bg-yellow-400/10 text-yellow-300 text-xs px-2.5 py-1 rounded-full">💡 ${tip}</span>`).join('')}</div></div>
+        <button onclick="completeMeal()" class="btn-primary w-full py-3 rounded-lg font-700 mt-3">${t('complete_meal')}</button>
+      </div>
+    </div>`;
+  });
+  return html+'</div>';
+}
+
+function getExerciseImage(name){
+  const images={
+    'Animal Walk Warm-Up':'🤸','Star Jumps & Squats':'⭐','Cool Down Stretches':'🧘',
+    'Low-Impact Warm-Up':'🚶','Dynamic Warm-Up':'🔥','HIIT Fat Burner':'🏃',
+    'Strength Builder':'💪','Full Body Flow':'🧘'
+  };
+  return images[name]||'🏋️';
+}
+
+function getMealImage(name){
+  const foodImages={
+    'Avocado Toast':'https://images.unsplash.com/photo-1519755707722-eb3b17e9fccb?w=400&h=300&fit=crop',
+    'Berry Yogurt Bowl':'https://images.unsplash.com/photo-1590080876-85bd37f340ad?w=400&h=300&fit=crop',
+    'Banana Oat Pancakes':'https://images.unsplash.com/photo-1567327613485-876edaa8b749?w=400&h=300&fit=crop',
+    'Veggie Egg White Omelette':'https://images.unsplash.com/photo-1525351484163-7529414344d7?w=400&h=300&fit=crop',
+    'Grilled Chicken Salad':'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=300&fit=crop',
+    'Sweet Potato & Black Beans':'https://images.unsplash.com/photo-1585518419759-7c1ea5fbf2b0?w=400&h=300&fit=crop',
+    'Salmon with Greens':'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=300&fit=crop',
+    'Turkey Wrap':'https://images.unsplash.com/photo-1567521464027-f127ff144326?w=400&h=300&fit=crop'
+  };
+  
+  for(let key in foodImages){
+    if(name.includes(key)) return foodImages[key];
+  }
+  
+  // Return a placeholder if not found
+  return 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=300&fit=crop';
+}
+
+function renderExerciseTab(){
+  if(!currentUser)return'';
+  const exercises=getExercisePlan(currentUser);
+  const isChild=currentUser.age<16;
+  let html=`<div class="fade-up"><h2 class="text-2xl font-800 text-white mb-1">${t('exercise_title')}</h2><p class="text-white/40 text-sm mb-4">${isChild?t('child_note'):t('adult_note')}</p>`;
+  exercises.forEach((ex,i)=>{
+    const id='exercise-'+i;
+    const imgUrl=getExerciseImageUrl(ex.name);
+    const detailClass=i===0?'':'hidden';
+    const chevronStyle=i===0?'transform:rotate(180deg);':'';
+    html+=`<div class="glass rounded-2xl mb-3 card-glow slide-in overflow-hidden" style="animation-delay:${i*0.1}s">
+      <button onclick="toggleExerciseDetails('${id}')" class="w-full flex items-center gap-3 p-4 hover:bg-white/5 transition-all text-left">
+        <div class="w-20 h-20 rounded-xl bg-gradient-to-br from-red-400 to-pink-500 flex items-center justify-center text-xl shadow-lg flex-shrink-0 overflow-hidden">
+          <img src="${imgUrl}" alt="${ex.name}" class="w-full h-full object-cover" onerror="this.style.display='none'">
+        </div>
+        <div class="flex-1">
+          <p class="text-white font-700">${ex.name.replace(ex.emoji,'').trim()}</p>
+          <p class="text-white/40 text-xs">${t('duration')}: ${ex.duration} · ${t('sets')}: ${ex.sets} · ${ex.difficulty}</p>
+        </div>
+        <i data-lucide="chevron-down" style="width:20px;height:20px;color:#fff;transition:transform .3s;${chevronStyle}" id="chevron-${id}"></i>
+      </button>
+      <div id="${id}" class="${detailClass} border-t border-white/10 px-4 pb-4">
+        <div class="mt-3 mb-3"><p class="text-indigo-400 text-xs font-700 uppercase mb-2">${t('how_to')} — ${t('steps')}</p>
+          <ol class="space-y-2">${ex.steps.map((step,si)=>`<li class="step-card glass-light rounded-lg p-2.5 text-sm text-white/80 pl-4"><span class="text-indigo-400 font-700 mr-2">${si+1}.</span>${step}</li>`).join('')}</ol></div>
+        <div class="mb-3"><p class="text-yellow-400 text-xs font-700 uppercase mb-2">${t('tips')}</p>
+          <div class="flex flex-wrap gap-2">${ex.tips.map(tip=>`<span class="bg-yellow-400/10 text-yellow-300 text-xs px-2.5 py-1 rounded-full">💡 ${tip}</span>`).join('')}</div></div>
+        <button onclick="completeExercise()" class="btn-primary w-full py-3 rounded-lg font-700 mt-3">${t('complete_exercise')}</button>
+      </div>
+    </div>`;
+  });
+  return html+'</div>';
+}
+
+function getExerciseImageUrl(name){
+  const exerciseImages={
+    'Animal Walk':'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&h=300&fit=crop',
+    'Star Jumps':'https://images.unsplash.com/photo-1517836357463-d25ddfcbf042?w=400&h=300&fit=crop',
+    'Stretches':'https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=400&h=300&fit=crop',
+    'Low-Impact':'https://images.unsplash.com/photo-1574680178050-55c6a6c89abc?w=400&h=300&fit=crop',
+    'Dynamic Warm-Up':'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&h=300&fit=crop',
+    'HIIT Fat Burner':'https://images.unsplash.com/photo-1517836357463-d25ddfcbf042?w=400&h=300&fit=crop',
+    'Strength Builder':'https://images.unsplash.com/photo-1534368541153-c86947d453c5?w=400&h=300&fit=crop',
+    'Full Body Flow':'https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=400&h=300&fit=crop'
+  };
+  
+  for(let key in exerciseImages){
+    if(name.includes(key)) return exerciseImages[key];
+  }
+  
+  return 'https://images.unsplash.com/photo-1517836357463-d25ddfcbf042?w=400&h=300&fit=crop';
+}
+
+function renderProgressTab(){
+  if(!currentUser)return'';
+  const weightLogs=allRecords.filter(r=>r.type==='weight_log').sort((a,b)=>new Date(a.recorded_at)-new Date(b.recorded_at));
+  const bmi=calcBMI(currentUser.weight, currentUser.height);
+  
+  let html=`<div class="fade-up"><h2 class="text-2xl font-800 text-white mb-4">${t('progress_title')}</h2>
+    <div class="mb-4 rounded-2xl overflow-hidden">
+      <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&h=200&fit=crop" alt="Progress motivation" class="w-full h-32 object-cover">
+    </div>
+    <div class="glass rounded-2xl p-4 mb-4">
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div><p class="text-white/40 text-xs">${t('weight_label').replace(' (kg)','')}</p><p class="text-2xl font-800 text-white">${currentUser.weight}<span class="text-sm text-white/40">kg</span></p></div>
+        <div><p class="text-white/40 text-xs">${t('bmi')}</p><p class="text-2xl font-800 ${bmi<18.5?'text-yellow-400':bmi<25?'text-green-400':bmi<30?'text-yellow-400':'text-red-400'}">${bmi}</p></div>
+        <div><p class="text-white/40 text-xs">🔥 Streak</p><p class="text-2xl font-800 text-orange-400">${currentUser.streak_days||0}</p></div>
+      </div>
+    </div>`;
+
+  // Weight log form
+  html+=`<div class="glass rounded-2xl p-4 mb-4">
+    <p class="text-white font-700 mb-2">${t('log_weight')}</p>
+    <div class="flex gap-2">
+      <input id="newWeight" type="number" placeholder="kg" min="10" max="300" class="flex-1 bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 text-white placeholder-white/30 focus:outline-none focus:border-indigo-500">
+      <button onclick="logWeight()" class="btn-primary px-5 py-2.5 rounded-xl font-700">📊</button>
+    </div>
+  </div>`;
+
+  // Weight history chart
+  if(weightLogs.length>0){
+    const maxW=Math.max(...weightLogs.map(l=>+l.weight),+currentUser.weight);
+    const minW=Math.min(...weightLogs.map(l=>+l.weight),+currentUser.weight);
+    const range=maxW-minW||1;
+    html+=`<div class="glass rounded-2xl p-4 mb-4">
+      <p class="text-white font-700 mb-3">📈 Weight History</p>
+      <div class="flex items-end gap-1 h-32">
+        <div class="flex flex-col justify-between h-full text-white/30 text-xs mr-2">
+          <span>${maxW}kg</span><span>${minW}kg</span></div>`;
+    const allWeights=[{weight:currentUser.weight,recorded_at:currentUser.recorded_at},...weightLogs];
+    allWeights.forEach(l=>{
+      const pct=((+l.weight-minW)/range)*100;
+      const date=new Date(l.recorded_at);
+      const label=`${date.getDate()}/${date.getMonth()+1}`;
+      html+=`<div class="flex-1 flex flex-col items-center justify-end h-full">
+        <span class="text-white text-xs font-600 mb-1">${l.weight}</span>
+        <div class="w-full rounded-t-lg bg-gradient-to-t from-indigo-600 to-purple-500 transition-all" style="height:${Math.max(pct,8)}%"></div>
+        <span class="text-white/30 text-[10px] mt-1">${label}</span></div>`;
+    });
+    html+=`</div></div>`;
+  }
+
+  // Compare
+  html+=`<div class="glass rounded-2xl p-4 mb-4">
+    <p class="text-white font-700 mb-3">${t('compare')}</p>
+    <div class="grid grid-cols-3 gap-2">
+      <button onclick="compareProgress(7)" class="btn-secondary rounded-xl py-2.5 text-white/70 font-600 text-sm">${t('week')}</button>
+      <button onclick="compareProgress(30)" class="btn-secondary rounded-xl py-2.5 text-white/70 font-600 text-sm">${t('month')}</button>
+      <button onclick="compareProgress(90)" class="btn-secondary rounded-xl py-2.5 text-white/70 font-600 text-sm">${t('three_month')}</button>
+    </div>
+    <div id="compareResult" class="mt-3"></div>
+  </div>`;
+
+  if(weightLogs.length===0) html+=`<p class="text-white/30 text-center text-sm">${t('no_progress')}</p>`;
+  return html+'</div>';
+}
+
+function renderBadgesTab(){
+  if(!currentUser)return'';
+  const earned=(currentUser.badges||'').split(',').filter(Boolean);
+  let html=`<div class="fade-up"><h2 class="text-2xl font-800 text-white mb-4">${t('badges_title')}</h2>
+    <div class="grid grid-cols-2 gap-3">`;
+  BADGE_DEFS.forEach(b=>{
+    const isEarned=earned.includes(b.id);
+    html+=`<div class="badge-card ${isEarned?'earned':''} glass rounded-2xl p-4 text-center ${isEarned?'':'opacity-40'}">
+      <div class="text-4xl mb-2 ${isEarned?'':'grayscale'}">${b.icon}</div>
+      <p class="text-white font-700 text-sm">${t('badge_'+b.id)}</p>
+      <p class="text-white/40 text-xs mt-1">${b.req}</p>
+      ${isEarned?'<p class="text-green-400 text-xs mt-1 font-600">✅ Earned!</p>':'<p class="text-white/20 text-xs mt-1">🔒 Locked</p>'}
+    </div>`;
+  });
+  return html+'</div></div>';
+}
+
+function switchTab(tab){
+  currentTab=tab;
+  document.querySelectorAll('.tab-btn').forEach(b=>{
+    b.classList.toggle('tab-active',b.dataset.tab===tab);
+    b.classList.toggle('text-white/50',b.dataset.tab!==tab);
+  });
+  renderCurrentTab();
+}
+
+function renderCurrentTab(){
+  const c=document.getElementById('tabContent');
+  if(!c)return;
+  const validTabs=['plan','exercise','progress','badges'];
+  if(!validTabs.includes(currentTab)) currentTab='plan';
+  switch(currentTab){
+    case'plan':c.innerHTML=renderDietTab();break;
+    case'exercise':c.innerHTML=renderExerciseTab();break;
+    case'progress':c.innerHTML=renderProgressTab();break;
+    case'badges':c.innerHTML=renderBadgesTab();break;
+  }
+  if(window.lucide && typeof window.lucide.createIcons==='function'){
+    window.lucide.createIcons();
+  }
+}
+
+function openDietPage(){
+  showScreen('diet');
+  renderDietPage();
+}
+
+function renderDietPage(){
+  if(!currentUser) return;
+  const content=document.getElementById('dietContent');
+  if(!content) return;
+  content.innerHTML = renderDietTab();
+  if(window.lucide && typeof window.lucide.createIcons==='function'){
+    window.lucide.createIcons();
+  }
+}
+
+function openExercisePage(){
+  showScreen('exercise');
+  renderExercisePage();
+}
+
+function renderExercisePage(){
+  if(!currentUser) return;
+  const content=document.getElementById('exerciseContent');
+  if(!content) return;
+  content.innerHTML = renderExerciseTab();
+  if(window.lucide && typeof window.lucide.createIcons==='function'){
+    window.lucide.createIcons();
+  }
+}
+
+function openProgressPage(){
+  showScreen('progress');
+  renderProgressPage();
+}
+
+function renderProgressPage(){
+  if(!currentUser) return;
+  const content=document.getElementById('progressContent');
+  if(!content) return;
+  content.innerHTML = renderProgressTab();
+  if(window.lucide && typeof window.lucide.createIcons==='function'){
+    window.lucide.createIcons();
+  }
+}
+
+function openBadgesPage(){
+  showScreen('badges');
+  renderBadgesPage();
+}
+
+function renderBadgesPage(){
+  if(!currentUser) return;
+  const content=document.getElementById('badgesContent');
+  if(!content) return;
+  content.innerHTML = renderBadgesTab();
+  if(window.lucide && typeof window.lucide.createIcons==='function'){
+    window.lucide.createIcons();
+  }
+}
+
+function updateDashboardHeader(){
+  if(!currentUser)return;
+  const el=document.getElementById('avatarInitial');
+  if(el)el.textContent=(currentUser.name||'?')[0].toUpperCase();
+  const g=document.getElementById('greetUser');
+  if(g)g.textContent=`${t('greeting')}, ${currentUser.name}!`;
+  const s=document.getElementById('userStats');
+  const bmi=calcBMI(currentUser.weight,currentUser.height);
+  if(s)s.textContent=`${currentUser.weight}kg · BMI ${bmi} · ${t('goal_'+currentUser.goal)}`;
+  const str=document.getElementById('streakDisplay');
+  if(str)str.textContent=`🔥 ${currentUser.streak_days||0}`;
+}
+
+  // ============ TOGGLE FUNCTIONS ============
+function toggleMealDetails(id){
+  const el=document.getElementById(id);
+  const chevron=document.getElementById('chevron-'+id);
+  if(el){
+    el.classList.toggle('hidden');
+    if(chevron)chevron.style.transform=el.classList.contains('hidden')?'rotate(0)':'rotate(180deg)';
+    if(window.lucide && typeof window.lucide.createIcons==='function'){
+      window.lucide.createIcons();
+    }
+  }
+}
+
+function toggleExerciseDetails(id){
+  const el=document.getElementById(id);
+  const chevron=document.getElementById('chevron-'+id);
+  if(el){
+    el.classList.toggle('hidden');
+    if(chevron)chevron.style.transform=el.classList.contains('hidden')?'rotate(0)':'rotate(180deg)';
+    if(window.lucide && typeof window.lucide.createIcons==='function'){
+      window.lucide.createIcons();
+    }
+  }
+}
+
+// ============ ACTIONS ============
+async function handleSignup(){
+  const name=document.getElementById('inputName').value.trim();
+  const age=+document.getElementById('inputAge').value;
+  const weight=+document.getElementById('inputWeight').value;
+  const height=+document.getElementById('inputHeight').value;
+  if(!name||!age||!weight||!height){showToast('Please fill all required fields','error');return}
+
+  const btn=document.getElementById('signupBtn');
+  btn.disabled=true;btn.textContent='Creating profile...';
+
+  const profile={
+    type:'profile', name, age, weight, height,
+    gender:document.getElementById('inputGender').value,
+    health_conditions:document.getElementById('inputHealth').value,
+    allergies:document.getElementById('inputAllergies').value,
+    goal:document.getElementById('inputGoal').value,
+    diet_preference:document.getElementById('inputDiet').value,
+    language:currentLang,
+    is_child:age<16,
+    recorded_at:new Date().toISOString(),
+    badges:'first_login',
+    completed_exercises:0, completed_meals:0, streak_days:1,
+    id:Date.now()
+  };
+
+  if(allRecords.filter(r=>r.type==='profile').length>=999){
+    showToast('Maximum records reached!','error');btn.disabled=false;btn.textContent=t('start_btn');return;
+  }
+
+  allRecords.push(profile);
+  localStorage.setItem('fitlife_records',JSON.stringify(allRecords));
+  
+  currentUser=profile;
+  currentTab='plan';
+  btn.disabled=false;btn.textContent=t('start_btn');
+  showToast('Welcome! 🎉');
+  
+  setTimeout(()=>{
+    showScreen('dashboard');
+    updateDashboardHeader();
+    renderCurrentTab();
+  },500);
+}
+
+async function completeMeal(){
+  if(!currentUser)return;
+  const newCount=(currentUser.completed_meals||0)+1;
+  currentUser.completed_meals=newCount;
+  const newBadges=getEarnedBadges(currentUser).join(',');
+  currentUser.badges=newBadges;
+  const idx=allRecords.findIndex(r=>r.id===currentUser.id);
+  if(idx>=0) allRecords[idx]={...currentUser, completed_meals:newCount, badges:newBadges};
+  localStorage.setItem('fitlife_records',JSON.stringify(allRecords));
+  showToast(t('completed')+'🍽️');
+}
+
+async function completeExercise(){
+  if(!currentUser)return;
+  const newCount=(currentUser.completed_exercises||0)+1;
+  currentUser.completed_exercises=newCount;
+  const newBadges=getEarnedBadges(currentUser).join(',');
+  currentUser.badges=newBadges;
+  const idx=allRecords.findIndex(r=>r.id===currentUser.id);
+  if(idx>=0) allRecords[idx]={...currentUser, completed_exercises:newCount, badges:newBadges};
+  localStorage.setItem('fitlife_records',JSON.stringify(allRecords));
+  showToast(t('completed')+'💪');
+}
+
+async function logWeight(){
+  const w=+document.getElementById('newWeight').value;
+  if(!w||w<10||w>300){showToast('Enter a valid weight','error');return}
+  
+  if(allRecords.length>=999){showToast('Maximum records reached!','error');return}
+  
+  const weightLog={
+    type:'weight_log', weight:w, recorded_at:new Date().toISOString(),
+    name:currentUser.name, age:0, height:0, gender:'', health_conditions:'', allergies:'',
+    goal:'', language:currentLang, is_child:false, badges:'', completed_exercises:0, completed_meals:0, streak_days:0,
+    id:Date.now()
+  };
+  
+  allRecords.push(weightLog);
+  localStorage.setItem('fitlife_records',JSON.stringify(allRecords));
+  showToast(t('weight_logged'));
+  document.getElementById('newWeight').value='';
+  
+  // Also update the user's profile weight
+  currentUser.weight=w;
+  const badgeList=getEarnedBadges(currentUser).join(',');
+  currentUser.badges=badgeList;
+  const idx=allRecords.findIndex(r=>r.id===currentUser.id);
+  if(idx>=0) allRecords[idx]={...currentUser, weight:w, badges:badgeList};
+  localStorage.setItem('fitlife_records',JSON.stringify(allRecords));
+}
+
+function compareProgress(days){
+  const weightLogs=allRecords.filter(r=>r.type==='weight_log').sort((a,b)=>new Date(a.recorded_at)-new Date(b.recorded_at));
+  const container=document.getElementById('compareResult');
+  if(!container)return;
+  
+  const cutoff=new Date();cutoff.setDate(cutoff.getDate()-days);
+  const oldLogs=weightLogs.filter(r=>new Date(r.recorded_at)<=cutoff);
+  
+  if(oldLogs.length===0){
+    container.innerHTML=`<p class="text-white/40 text-sm text-center">${t('no_data')}</p>`;return;
+  }
+
+  const oldWeight=+oldLogs[oldLogs.length-1].weight;
+  const nowWeight=+currentUser.weight;
+  const diff=+(nowWeight-oldWeight).toFixed(1);
+  const absDiff=Math.abs(diff);
+  const direction=diff<0?t('lost'):diff>0?t('gained'):t('same');
+  const color=diff<0?'text-green-400':diff>0?'text-red-400':'text-blue-400';
+  
+  let recommendation='';
+  const goal=currentUser.goal;
+  if(goal==='lose'){recommendation=diff<=-0.5?t('rec_lose_good'):t('rec_lose_slow')}
+  else if(goal==='gain'){recommendation=diff>=0.5?t('rec_gain_good'):t('rec_gain_slow')}
+  else{recommendation=t('rec_maintain')}
+
+  container.innerHTML=`<div class="glass-light rounded-xl p-4 mt-2">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="text-3xl">${diff<0?'📉':diff>0?'📈':'➡️'}</div>
+      <div><p class="text-white font-700">${t('weight_change')}</p>
+        <p class="${color} text-xl font-800">${direction} ${absDiff}kg</p>
+        <p class="text-white/40 text-xs">${oldWeight}kg → ${nowWeight}kg</p></div>
+    </div>
+    <div class="bg-indigo-500/10 border border-indigo-500/20 rounded-xl p-3">
+      <p class="text-indigo-400 text-xs font-700 uppercase mb-1">${t('recommendation')}</p>
+      <p class="text-white/80 text-sm">${recommendation}</p>
+      <p class="text-indigo-400 text-xs mt-2">✨ ${t('plan_updated')}</p>
+    </div>
+  </div>`;
+}
+
+function confirmLogout(){document.getElementById('logoutConfirm').classList.remove('hidden')}
+function cancelLogout(){document.getElementById('logoutConfirm').classList.add('hidden')}
+function doLogout(){
+  currentUser=null;
+  document.getElementById('logoutConfirm').classList.add('hidden');
+  document.getElementById('dashboard').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+}
+
+function showScreen(screen){
+  const splash=document.getElementById('splashScreen');
+  const login=document.getElementById('loginScreen');
+  const dash=document.getElementById('dashboard');
+  const diet=document.getElementById('dietScreen');
+  const exercise=document.getElementById('exerciseScreen');
+  const progress=document.getElementById('progressScreen');
+  const badges=document.getElementById('badgesScreen');
+  
+  if(splash) splash.classList.add('hidden');
+  if(login) login.classList.add('hidden');
+  if(dash) dash.classList.add('hidden');
+  if(diet) diet.classList.add('hidden');
+  if(exercise) exercise.classList.add('hidden');
+  if(progress) progress.classList.add('hidden');
+  if(badges) badges.classList.add('hidden');
+  
+  if(screen==='splash' && splash) splash.classList.remove('hidden');
+  else if(screen==='login' && login) login.classList.remove('hidden');
+  else if(screen==='dashboard' && dash) dash.classList.remove('hidden');
+  else if(screen==='diet' && diet) diet.classList.remove('hidden');
+  else if(screen==='exercise' && exercise) exercise.classList.remove('hidden');
+  else if(screen==='progress' && progress) progress.classList.remove('hidden');
+  else if(screen==='badges' && badges) badges.classList.remove('hidden');
+}
+
+// Splash screen transition
+document.addEventListener('DOMContentLoaded',()=>{
+  // Initialize app when DOM is ready
+  initializeApp();
+  
+  const splash=document.getElementById('splashScreen');
+  if(splash){
+    splash.addEventListener('click',()=>{
+      splash.style.animation='fadeOut .5s ease forwards';
+      setTimeout(()=>{
+        showScreen('login');
+        const loginScreen=document.getElementById('loginScreen');
+        if(loginScreen) loginScreen.style.animation='fadeUp .5s ease forwards';
+      },500);
+    });
+    document.addEventListener('keydown',()=>{
+      splash.click();
+    });
+  }
+});
+
+// ============ LOCAL STORAGE ============
+const defaultConfig={
+  app_title:'FitLife Tracker',
+  welcome_message:'Your journey to a healthier you starts here!',
+  background_color:'#0f172a',
+  surface_color:'#1e293b',
+  text_color:'#ffffff',
+  primary_action_color:'#6366f1',
+  secondary_action_color:'#8b5cf6',
+  font_family:'Nunito',
+  font_size:16
+};
+
+// Initialize app without external SDKs
+function initializeApp(){
+  // Show splash screen first
+  showScreen('splash');
+  
+  // Load records from localStorage
+  const saved=localStorage.getItem('fitlife_records');
+  if(saved){
+    try{
+      allRecords=JSON.parse(saved);
+      const profiles=allRecords.filter(r=>r.type==='profile');
+      if(profiles.length>0){
+        currentUser=profiles[profiles.length-1];
+        currentLang=currentUser.language||'en';
+        setLanguage(currentLang);
+      }
+    }catch(e){
+      console.log('Could not load records from localStorage');
+      allRecords=[];
+    }
+  }
+  
+  // Show dashboard if user exists, otherwise login
+  setTimeout(()=>{
+    if(currentUser){
+      currentTab='plan';
+      showScreen('dashboard');
+      updateDashboardHeader();
+      renderCurrentTab();
+    } else {
+      showScreen('login');
+    }
+  },1500);
+}
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9f355e8e3274470a',t:'MTc3NzM3MTk5My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
